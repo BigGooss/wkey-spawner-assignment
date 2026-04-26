@@ -1,0 +1,4 @@
+EnemyConfig = {}
+
+
+return EnemyConfig
