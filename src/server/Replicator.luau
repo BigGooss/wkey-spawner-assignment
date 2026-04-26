@@ -6,26 +6,22 @@ local RunService = game:GetService("RunService")
 local Events = ReplicatedStorage:WaitForChild("Events")
 local ReplicationEvent = Events:WaitForChild("ReplicationEvent")
 
+
+local BufferUtils = require(ReplicatedStorage.Shared.BufferUtils)
 --Consts
 local UpdateFreq = .2 --in seconds
 
 --Vars
 local TimeSinceUpdate = 0
 local ArrayToReplicate = {}
+local LastReplicationData = {}
+
 
 function Replicator.Add(Enemy,UID)
 	ArrayToReplicate[UID] = {
-		Humanoid = Enemy:FindFirstChildOfClass("Humanoid",true),
+		Humanoid = Enemy:FindFirstChildOfClass("Humanoid"),
 		Model = Enemy,
 	}
-
-	ArrayToReplicate[UID].SpecialColors = {}
-	for _,Part in pairs(Enemy:GetChildren()) do--Not valid if parts share same names, excepting default R6
-		if Part:IsA("BasePart") then
-			ArrayToReplicate[UID].SpecialColors[Part.Name] = Part.Color
-		end
-	end
-	
 end
 
 
@@ -45,29 +41,29 @@ function Replicator.Update(Deltatime)
 		
 		
 		
-		ModelData.CFrame = Enemy.Model:GetPivot()
-		if Enemy.Humanoid and Enemy.Humanoid.Health > 0 and Enemy.Humanoid.Parent then
+		ModelData.Position = Enemy.Model:GetPivot().Position
+		if Enemy.Humanoid and Enemy.Humanoid.Parent then
 			ModelData.Health = Enemy.Humanoid.Health
-			ModelData.MaxHealth = Enemy.Humanoid.MaxHealth
-			ModelData.Speed = Enemy.Humanoid.WalkSpeed
-			ModelData.SpecialColors = Enemy.SpecialColors
 		else
 			warn("No humanoid, aborting update for ",UID)
 			ModelData = nil
+			ArrayToReplicate[UID] = nil
 			continue
 		end
+		
 		
 		ToSend[UID] = ModelData
 	end
 	
-	ReplicationEvent:FireAllClients(ToSend)
+	local BufferToSend = BufferUtils.PackUpdates(ToSend)
+	ReplicationEvent:FireAllClients(BufferToSend)
 	
 	--Limited by data size | TODO:Test limits
 	--Split? Local structure need to confirm removal of character
 	--Decrase data? Still limited, but will do for now
 	--Diff? Optimal
 	
-	--TODO:Build split data sending friendly system
+	--TODO:Build split data friendly system
 end
 
 

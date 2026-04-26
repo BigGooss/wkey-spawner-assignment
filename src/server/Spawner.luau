@@ -9,29 +9,45 @@ local Players = game:GetService("Players")
 
 local Replicator = require(ServerScriptService.Server.Replicator)
 
+local Events = ReplicatedStorage:WaitForChild("Events")
 local EnemyTemplate = ReplicatedStorage:WaitForChild("EnemyTemplate")
 
 local Enemycontainer = Instance.new("Camera")
 Enemycontainer.Parent = workspace
 
+local LastEnemyId = 0
+local PickedColor = Color3.new(math.random(),math.random(),math.random())
+
 
 function Spawner.Spawn(Position)
 	local Enemy = EnemyTemplate:Clone()
 	
-	--TODO:Randomise speed, color, etc etc
 	Enemy:PivotTo(CFrame.new(Position))
 	
+	for i,v in pairs(Enemy:GetDescendants()) do
+		if v:IsA("BasePart") then
+			v.Color = PickedColor
+		end
+	end
 	
-	local UID = HTTPS:GenerateGUID(false)
+	LastEnemyId += 1--will be wrapped into int16, if total enemy count exceed 65k, it will cause overflow
+	local UID = LastEnemyId
 	Enemy:SetAttribute("UID",UID)--Information purposes, wont be used in code
 	
 	
 	Enemy.Parent = Enemycontainer
 	Enemy.PrimaryPart:SetNetworkOwner(nil)
+
+	local DataToClient = {}
+	DataToClient.Position = Enemy:GetPivot().Position
+	DataToClient.Health = Enemy:FindFirstChildOfClass("Humanoid").Health
+	DataToClient.Color = PickedColor
 	
-	
+	Events.SpawnEnemy:FireAllClients(UID,DataToClient)
 	Replicator.Add(Enemy,UID)
 	
+	
+	return Enemy
 	--TODO:Add Enemy AI
 end
 

@@ -16,7 +16,7 @@ Replicator.Init()
 
 
 Events.SpawnEnemy.OnServerEvent:Connect(function()
-	Spawner.Spawn(Vector3.new(math.random(0,100),100,math.random(0,100)))
+	Spawner.Spawn(Vector3.new(math.random(0,100),100,math.random(0,100)))--Remove after tests, dont remove event itself
 end)
 
 
