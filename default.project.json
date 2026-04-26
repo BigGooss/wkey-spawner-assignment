@@ -4,8 +4,14 @@
     "$className": "DataModel",
 
     "ReplicatedStorage": {
+      "Events": {
+        "$path": "Events.rbxm"
+      },
       "Shared": {
         "$path": "src/shared"
+      },
+      "EnemyTemplate": {
+        "$path": "EnemyTemplate.rbxm"
       }
     },
 
@@ -31,7 +37,7 @@
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Color": [
+          "Color":[
             0.38823,
             0.37254,
             0.38823
