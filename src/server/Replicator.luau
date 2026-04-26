@@ -42,12 +42,14 @@ function Replicator.Update(Deltatime)
 		
 		
 		ModelData.Position = Enemy.Model:GetPivot().Position
-		if Enemy.Humanoid and Enemy.Humanoid.Parent then
+		if Enemy.Humanoid and Enemy.Humanoid.Health > 0 and Enemy.Humanoid.Parent and Enemy.Model.Parent then
 			ModelData.Health = Enemy.Humanoid.Health
 		else
-			warn("No humanoid, aborting update for ",UID)
+			warn("No valid enemy, aborting update for ",UID)
+			Enemy.Model:Destroy()
 			ModelData = nil
 			ArrayToReplicate[UID] = nil
+			Events.DestroyEnemy:FireAllClients(UID)
 			continue
 		end
 		

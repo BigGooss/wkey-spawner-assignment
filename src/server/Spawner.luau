@@ -13,17 +13,17 @@ local Events = ReplicatedStorage:WaitForChild("Events")
 local EnemyTemplate = ReplicatedStorage:WaitForChild("EnemyTemplate")
 
 local Enemycontainer = Instance.new("Camera")
+Enemycontainer.Name = "NonReplicatingContainer"
 Enemycontainer.Parent = workspace
 
 local LastEnemyId = 0
-local PickedColor = Color3.new(math.random(),math.random(),math.random())
 
 
 function Spawner.Spawn(Position)
 	local Enemy = EnemyTemplate:Clone()
-	
 	Enemy:PivotTo(CFrame.new(Position))
-	
+
+	local PickedColor = Color3.new(math.random(),math.random(),math.random())
 	for i,v in pairs(Enemy:GetDescendants()) do
 		if v:IsA("BasePart") then
 			v.Color = PickedColor

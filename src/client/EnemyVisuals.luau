@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local EnemyTemplate = ReplicatedStorage:WaitForChild("EnemyTemplate")
 local Events = ReplicatedStorage:WaitForChild("Events")
 local EnemyContainer = Instance.new("Folder")
+EnemyContainer.Name = "EnemyContainer"
 EnemyContainer.Parent = workspace
 
 local BufferUtils = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BufferUtils"))
@@ -31,6 +32,7 @@ function EnemyVisuals.CreateEnemy(UID,EnData)
 	local Model = EnemyTemplate:Clone()
 	Model:PivotTo(CFrame.new(EnData.Position))
 	Model.Parent = EnemyContainer
+	Model:SetAttribute("UID",UID)
 	
 	Enemy.Model = Model
 	Enemy.LastPos = EnData.Position
@@ -49,9 +51,10 @@ function EnemyVisuals.ReconcileEnemy(UID,EnData)
 	if not Enemy then warn("Enemy to reconcile does not exist locally!") return end
 	
 	--TODO:Lerp
-	Enemy.Model:PivotTo(CFrame.new(EnData.Position))
+	--Enemy.Model:PivotTo(CFrame.new(EnData.Position))
 	local Humanoid = Enemy.Model:FindFirstChildOfClass("Humanoid")
 	if Humanoid then
+		Humanoid:MoveTo(EnData.Position)
 		Humanoid.Health = EnData.Health
 		if EnData.Health <= 0 then
 			Enemy.Model:Destroy()
@@ -59,6 +62,14 @@ function EnemyVisuals.ReconcileEnemy(UID,EnData)
 		end
 	end
 	--TODO:Reconcile Other stats, not just cframe
+end
+
+function EnemyVisuals.DestroyEnemy(UID)
+	local Enemy = VisualisedEnemies[UID]
+	if not Enemy then warn("Enemy to destroy does not exist locally!") return end
+	
+	Enemy.Model:Destroy()
+	VisualisedEnemies[UID] = nil
 end
 
 
@@ -79,6 +90,7 @@ end
 function EnemyVisuals.Init()
 	Events.ReplicationEvent.OnClientEvent:Connect(EnemyVisuals.Update)
 	Events.SpawnEnemy.OnClientEvent:Connect(EnemyVisuals.CreateEnemy)
+	Events.DestroyEnemy.OnClientEvent:Connect(EnemyVisuals.DestroyEnemy)
 end
 
 

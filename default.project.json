@@ -32,6 +32,11 @@
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
+		"StreamingEnabled": false
+      },
+	  
+      "Regulators": {
+        "$path": "Regulators.rbxm"
       },
       "Baseplate": {
         "$className": "Part",
@@ -49,9 +54,9 @@
             0
           ],
           "Size": [
-            512,
+            2000,
             20,
-            512
+            2000
           ]
         }
       }
